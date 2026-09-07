@@ -1,0 +1,44 @@
+# Zathura Configuration File
+# Ubicación: ~/.config/zathura/zathurarc
+# Optimizado para lectura técnica prolongada sin fatiga visual
+
+# 1. Comportamiento y Renderizado
+set recolor true
+set recolor-keephue true
+set recolor-reverse-video true
+set render-loading true
+set scroll-step 50
+set selection-clipboard clipboard
+
+# 2. Paleta por Defecto: Tono Hueso / Papel Natural
+# Elimina el blanco puro (#ffffff) del monitor emulando papel de libro físico
+set recolor-lightcolor "#ebe7de"
+set recolor-darkcolor "#2b2b2b"
+
+# 3. Interfaz de Zathura (Armonizada con Shannon / Fondo Oscuro)
+set default-bg "#151515"
+set default-fg "#f0efec"
+set statusbar-bg "#1b1b1a"
+set statusbar-fg "#f0efec"
+set inputbar-bg "#151515"
+set inputbar-fg "#f0efec"
+set notification-bg "#1b1b1a"
+set notification-fg "#f0efec"
+set notification-error-bg "#bf5f62"
+set notification-error-fg "#151515"
+set notification-warning-bg "#e0a96d"
+set notification-warning-fg "#151515"
+
+# Resaltados de Búsqueda
+set highlight-color "rgba(224, 169, 109, 0.45)"
+set highlight-active-color "rgba(191, 95, 98, 0.55)"
+
+# 4. Atajos de Teclado para Alternar Modos de Lectura en Vivo
+# Presiona '1' para Modo Hueso / Papel Natural (Lectura diurna relajada)
+map [normal] 1 feedkeys ":set recolor-lightcolor '#ebe7de'<Return>:set recolor-darkcolor '#2b2b2b'<Return>:set recolor true<Return>"
+
+# Presiona '2' para Modo Cálido Amarillento / Sepia (Eye-care / Filtro luz azul)
+map [normal] 2 feedkeys ":set recolor-lightcolor '#f4ebd0'<Return>:set recolor-darkcolor '#362d26'<Return>:set recolor true<Return>"
+
+# Presiona 'r' para alternar rápidamente entre el PDF original y tu modo atenuado
+map [normal] r recolor
