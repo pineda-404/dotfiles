@@ -29,9 +29,11 @@ local colors = {
   comment = "#7e7e7e", -- Comentarios y texto atenuado
   gutter = "#4a4a4a", -- Números de línea
 
-  -- Los únicos 2 acentos añadidos
+  -- Los acentos añadidos
   yellow = "#e0a96d", -- H1, funciones, advertencias (ámbar cálido)
   green = "#87b38d", -- H2, strings, git add (verde salvia)
+  -- folder = "#f2f1eb", -- Carpetas y directorios (blanco lino limpio #f2f1eb)
+  folder = "#5a819c",
 }
 
 local hl = vim.api.nvim_set_hl
@@ -201,15 +203,16 @@ hl(0, "@lsp.typemod.variable.defaultLibrary", { fg = colors.fg_code })
 hl(0, "@lsp.typemod.type.defaultLibrary", { fg = colors.yellow })
 
 -- 4. Soporte UI Esencial
-hl(0, "Directory", { fg = colors.yellow, bold = true })
-hl(0, "NeoTreeDirectoryName", { fg = colors.yellow, bold = true })
-hl(0, "NeoTreeDirectoryIcon", { fg = colors.yellow })
+hl(0, "Directory", { fg = colors.folder, bold = true })
+hl(0, "NeoTreeDirectoryName", { fg = colors.folder, bold = true })
+hl(0, "NeoTreeDirectoryIcon", { fg = colors.folder })
+hl(0, "NeoTreeRootName", { fg = colors.folder, bold = true })
 hl(0, "NeoTreeFileName", { fg = colors.fg })
 hl(0, "NeoTreeGitModified", { fg = colors.yellow })
 hl(0, "NeoTreeGitAdded", { fg = colors.green })
 hl(0, "NeoTreeGitDeleted", { fg = colors.coral })
 
-hl(0, "SnacksPickerDirectory", { fg = colors.yellow, bold = true })
+hl(0, "SnacksPickerDirectory", { fg = colors.folder, bold = true })
 hl(0, "SnacksPickerGitStatusModified", { fg = colors.yellow })
 hl(0, "SnacksPickerGitStatusAdded", { fg = colors.green })
 hl(0, "SnacksPickerGitStatusDeleted", { fg = colors.coral })

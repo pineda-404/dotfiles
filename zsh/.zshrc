@@ -103,3 +103,12 @@ export PATH="$HOME/.opencode/bin:$PATH"
 
 # Antigravity CLI
 export PATH="$HOME/.local/bin:$PATH"
+
+# Inicializar dircolors y personalizar carpetas con permisos especiales
+eval "$(dircolors -b 2>/dev/null)"
+# Pastilla gris carbón (#282828) usando el color nativo de directorio de cada tema (01;34)
+export LS_COLORS="$LS_COLORS:ow=01;34;48;2;40;40;40:"
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/pineda/.local/bin:$PATH"

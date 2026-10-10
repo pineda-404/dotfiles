@@ -18,7 +18,7 @@ set $menu rofi -show drun
 font pango:Geist 10
 
 ### Output
-output * bg /home/pineda/Pictures/ParedDePapel/teeth.jpg fill
+output * bg /home/pineda/Pictures/ParedDePapel/shreyovi_mehta_bottom.jpg fill
 
 ### Autostart
 # (Bluetooth y network ya manejados por Fedora Sway)
@@ -224,18 +224,15 @@ bindsym $mod+r mode "resize"
 include '$(/usr/libexec/sway/layered-include "/usr/share/sway/config.d/*.conf" "/etc/sway/config.d/*.conf" "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config.d/*.conf")'
 
 
-# # ### Capturas (Wayland nativo con grim+slurp)
-# bindsym $mod+Shift+s exec grim -g "$(slurp)" ~/Pictures/$(date +%Y-%m-%d_%H-%M-%S).png
+# ### Capturas de pantalla (Wayland nativo: grim + slurp + swappy)
+# 1. Zona seleccionada directa al portapapeles (rápido sin editor)
 bindsym $mod+s exec grim -g "$(slurp)" - | wl-copy
 
-# Captura Efímera (Toma foto instantánea a memoria y abre el editor para recortar/copiar)
-# bindsym $mod+s exec grim -g "$(slurp)" - | swappy -f -
+# 2. Zona seleccionada + Editor interactivo (anotaciones, flechas, texto)
+bindsym $mod+Shift+s exec grim -g "$(slurp)" - | swappy -f -
 
-# Captura a Archivo (Toma foto instantánea, abres el editor, recortas y al guardar va a Pictures)
-# Nota: En swappy configuras la carpeta de guardado por defecto en ~/.config/swappy/config
-bindsym $mod+Shift+s exec grim - | swappy -f - -o ~/Pictures/$(date +%Y-%m-%d_%H-%M-%S).png
-# Captura de pantalla con Flameshot (GUI)
-# bindsym $mod+s exec flameshot gui
+# 3. Pantalla completa + Editor interactivo (guarda en Pictures)
+bindsym $mod+Control+s exec grim - | swappy -f - -o ~/Pictures/$(date +%Y-%m-%d_%H-%M-%S).png
 
 ### Ventanas sin bordes ni título
 for_window [app_id=".*"] border none

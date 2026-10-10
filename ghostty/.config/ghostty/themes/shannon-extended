@@ -1,0 +1,54 @@
+# Shannon Extended Theme for Ghostty
+# Mantiene la base oscura #151515 e integra la nueva paleta armónica:
+# - Directorios: Amarillo cálido (#e0a96d)
+# - Path en prompt / acentos de advertencia: Coral (#bf5f62)
+# - Cuero tostado / Canela: #c47852
+# - Azul pizarra glaciar: #7992a2
+# - Magenta Obsidian Minimal: #b05279
+# - Verde Salvia: #87b38d
+# - Blanco hueso: #f0efec
+
+# Background and foreground
+background = #151515
+foreground = #f0efec
+
+# Cursor
+cursor-color = #f0efec
+
+# Selection
+selection-background = #2d2d2d
+selection-foreground = #f0efec
+
+# ANSI Colors (0-7: standard, 8-15: bright)
+
+# 0: Black / Background
+palette = 0=#151515
+palette = 8=#4a4a4a
+
+# 1: Red / Coral suave
+palette = 1=#bf5f62
+palette = 9=#d97070
+
+# 2: Green / Verde salvia
+palette = 2=#87b38d
+palette = 10=#9dc9a3
+
+# 3: Yellow / Ámbar cálido
+palette = 3=#e0a96d
+palette = 11=#e0a96d
+
+# 4: Blue / Directorios en amarillo (preferencia del usuario)
+palette = 4=#e0a96d
+palette = 12=#e0a96d
+
+# 5: Magenta / Verde Salvia para Git branch (#87b38d) y Terracota (#cf7c48)
+palette = 5=#87b38d
+palette = 13=#cf7c48
+
+# 6: Cyan / Coral (#bf5f62) para Path del prompt y Azul pizarra (#7992a2)
+palette = 6=#bf5f62
+palette = 14=#7992a2
+
+# 7: White / Blanco hueso lino
+palette = 7=#f0efec
+palette = 15=#ffffff
