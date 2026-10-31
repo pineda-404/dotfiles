@@ -11,7 +11,7 @@ set $down j
 set $up k
 set $right l
 set $term ghostty
-set $browser flatpak run app.zen_browser.zen
+set $browser firefox
 set $menu rofi -show drun
 
 ### Fuente
@@ -69,6 +69,12 @@ input type:touchpad {
 
     # File manager
     bindsym $mod+e exec thunar
+
+    # PDF / Book launcher
+    bindsym $mod+p exec /home/pineda/.local/bin/rofi-pdf
+
+    # File & Folder launcher
+    bindsym $mod+Shift+f exec /home/pineda/.local/bin/rofi-files
 
     floating_modifier $mod normal
     bindsym $mod+Shift+c reload
@@ -243,3 +249,6 @@ default_floating_border none
 ### Gaps (espacios entre ventanas)
 gaps inner 0
 gaps outer 0
+
+# Toggle de separación (Gaps): Win + G activa/desactiva 10px de margen
+bindsym $mod+g gaps inner current toggle 10, gaps outer current toggle 10
