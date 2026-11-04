@@ -154,8 +154,8 @@ input type:touchpad {
     # respectively.
     bindsym $mod+v splitv
 
-    # Layouts 
-    bindsym $mod+w layout tabbed          # tabbed: cada ventana ocupa toda la pantalla
+    # Layouts (Win + W alterna entre pestañas y columnas)
+    bindsym $mod+w layout toggle tabbed split
     bindsym $mod+Shift+e layout toggle split, border none  # volver a columnas + ocultar barras
 
     # Make the current focus fullscreen
