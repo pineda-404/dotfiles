@@ -87,34 +87,7 @@ vman() {
     nvim -c "Man $*" -c "only"
 }
 
-# Interactive AWS Glue job log viewer (fzf + CloudWatch Logs tail)
-# Uso: glue-logs [error|out|/grupo/custom]
-glue-logs() {
-    local mode="${1:-error}"
-    local log_group
-    case "$mode" in
-        error) log_group="/aws-glue/jobs/error" ;;
-        out|output) log_group="/aws-glue/jobs/output" ;;
-        *) log_group="$mode" ;;
-    esac
-
-    local job run_line run_id
-    job=$(aws glue get-jobs --query 'Jobs[].Name' --output text \
-        | tr '\t' '\n' | sort \
-        | fzf --prompt="Glue Job: ") || return 0
-    [[ -n "$job" ]] || return 0
-
-    run_line=$(aws glue get-job-runs --job-name "$job" --max-results 15 \
-        --query 'JobRuns[].[StartedOn,JobRunState,Id]' --output text \
-        | fzf --prompt="Run ($job): ") || return 0
-    [[ -n "$run_line" ]] || return 0
-
-    run_id=$(echo "$run_line" | awk '{print $NF}')
-    echo "Streaming $log_group (prefix: $run_id)..."
-    aws logs tail "$log_group" --log-stream-name-prefix "$run_id" --since 24h --follow
-}
-
-# direnv (aislamiento automático de AWS_PROFILE / Odoo / PostgreSQL por carpeta)
+# direnv (aislamiento automático de variables de entorno por carpeta)
 if command -v direnv &> /dev/null; then
     eval "$(direnv hook zsh)"
 fi

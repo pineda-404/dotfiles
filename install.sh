@@ -70,8 +70,7 @@ install_packages() {
         make
         keychain     # SSH/GPG agent helper
         yazi
-        direnv       # per-directory env isolation (AWS_PROFILE / Odoo / PG)
-        postgresql   # psql client (apt: postgresql-client)
+        direnv       # per-directory env isolation
     )
 
     # Wayland / Sway & script plumbing (excludes obvious GUI apps like Discord/Spotify/Zathura)
@@ -116,7 +115,6 @@ install_packages() {
         elif [ "$PKG_MANAGER" = "apt" ]; then
             case "$pkg" in
                 pandoc-cli) echo "pandoc" ;;
-                postgresql) echo "postgresql-client" ;;
                 *) echo "$pkg" ;;
             esac
         else
@@ -191,14 +189,6 @@ install_standalone_tools() {
         fi
     else
         print_success "typst already installed"
-    fi
-
-    # pgcli (lightweight PostgreSQL CLI with autocompletion for Odoo 19)
-    if ! command -v pgcli &> /dev/null && command -v uv &> /dev/null; then
-        print_status "Installing pgcli via uv..."
-        uv tool install pgcli || print_warning "Failed to install pgcli"
-    elif command -v pgcli &> /dev/null; then
-        print_success "pgcli already installed"
     fi
 }
 
