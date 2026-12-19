@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Buscador interactivo de archivos y carpetas con Rofi, fd y Thunar
+# Ubicación: ~/.local/bin/rofi-files
+
+cd "$HOME" || exit 1
+
+EXCLUDES=(
+    --exclude .git
+    --exclude .cache
+    --exclude .local
+    --exclude .cargo
+    --exclude .rustup
+    --exclude .var
+    --exclude .mozilla
+    --exclude .zen
+    --exclude .antigravity
+    --exclude .antigravitycli
+    --exclude .gemini
+    --exclude .cursor
+    --exclude .npm
+    --exclude .bun
+    --exclude .oh-my-zsh
+    --exclude .pki
+    --exclude .steam
+    --exclude .java
+    --exclude .jdks
+    --exclude .m2
+    --exclude .gradle
+    --exclude .claw
+    --exclude .opencode
+    --exclude .aws
+    --exclude .docker
+    --exclude .keychain
+    --exclude .semantic_search
+    --exclude .terraform.d
+    --exclude .wdm
+    --exclude .config
+    --exclude node_modules
+    --exclude 'go/pkg'
+    --exclude target
+)
+
+# Ejecutar rofi
+# Enter: abrir archivo con su app predeterminada (xdg-open) o carpeta con Thunar
+# Alt+Enter: abrir directamente la carpeta contenedora en Thunar
+# -matching normal: busca palabras exactas (sin dispersar letras al azar)
+# -i: insensible a mayúsculas y minúsculas
+SELECCION=$(fd --hidden "${EXCLUDES[@]}" 2>/dev/null \
+    | rofi -dmenu -i -p "Buscar" -matching normal -kb-custom-1 "Alt+Return")
+
+EXIT_CODE=$?
+
+# Salir si el usuario presionó Escape o no seleccionó nada
+[ -z "$SELECCION" ] && exit 0
+
+OBJETO="$HOME/$SELECCION"
+
+if [ $EXIT_CODE -eq 10 ]; then
+    # Alt+Enter: abrir la carpeta que contiene el elemento en Thunar
+    if [ -d "$OBJETO" ]; then
+        thunar "$OBJETO" >/dev/null 2>&1 & disown
+    else
+        thunar "$(dirname "$OBJETO")" >/dev/null 2>&1 & disown
+    fi
+elif [ $EXIT_CODE -eq 0 ]; then
+    # Enter estándar:
+    if [ -d "$OBJETO" ]; then
+        # Es una carpeta: abrir en Thunar
+        thunar "$OBJETO" >/dev/null 2>&1 & disown
+    elif [ -f "$OBJETO" ]; then
+        # Es un archivo: abrir con su aplicación predeterminada
+        xdg-open "$OBJETO" >/dev/null 2>&1 & disown
+    fi
+fi

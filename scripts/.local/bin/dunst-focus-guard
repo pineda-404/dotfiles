@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Cierra automáticamente notificaciones de dunst si la app emisora ya tiene el foco en Sway.
+set -euo pipefail
+
+[ -n "${DUNST_ID:-}" ] || exit 0
+
+# Asegurar SWAYSOCK si dunst fue activado por D-Bus fuera del entorno directo de Sway
+if [ -z "${SWAYSOCK:-}" ]; then
+    SWAYSOCK=$(find "/run/user/$(id -u)" -maxdepth 1 -name 'sway-ipc.*.sock' 2>/dev/null | head -n 1 || true)
+    export SWAYSOCK
+fi
+
+[ -n "${SWAYSOCK:-}" ] || exit 0
+
+FOCUSED=$(swaymsg -t get_tree 2>/dev/null \
+    | jq -r '.. | objects | select(.focused? == true) | (.app_id // .window_properties.class // "")' \
+    | tr '[:upper:]' '[:lower:]')
+
+APP=$(printf '%s %s' "${DUNST_APP_NAME:-}" "${DUNST_DESKTOP_ENTRY:-}" | tr '[:upper:]' '[:lower:]')
+
+if [[ "$APP" == *antigravity* && "$FOCUSED" == *antigravity* ]]; then
+    dunstctl close "$DUNST_ID"
+elif [[ "$APP" == *chrome* && "$FOCUSED" == *chrome* ]]; then
+    dunstctl close "$DUNST_ID"
+fi

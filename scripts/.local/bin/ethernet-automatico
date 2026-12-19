@@ -1,0 +1,92 @@
+#!/usr/bin/bash
+set -eu
+
+device=enp5s0
+profile=3013d6c2-9fda-347c-ad1c-fb166e9f53d6
+config=/etc/ethernet-automatico.conf
+if [[ -e $config ]]; then
+    if ! read -r device profile extra < "$config" ||
+        [[ ! $device =~ ^[[:alnum:]_.-]+$ || ! $profile =~ ^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$ || -n $extra ]]; then
+        echo "Configuración inválida en $config. Usa una línea con la interfaz Ethernet y el UUID del perfil." >&2
+        exit 1
+    fi
+fi
+state=/run/ethernet-automatico
+program=/usr/local/sbin/ethernet-automatico
+
+check_link() {
+    [[ $(cat "/sys/class/net/$device/carrier" 2>/dev/null) == 1 ]] || return 1
+}
+
+internet_works() {
+    ip -4 -o addr show dev "$device" scope global | grep -q ' inet ' || return 1
+    local endpoint
+    for endpoint in https://www.gstatic.com/generate_204 https://cp.cloudflare.com/generate_204; do
+        if [[ $(curl --noproxy '*' -4 -s --interface "if!$device" --max-time 6 \
+            --output /dev/null --write-out '%{http_code}' "$endpoint") == 204 ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+monitor() {
+    local failures=0 last=0 now
+    if ! check_link || internet_works; then
+        echo 0 > "$state/failures"
+        return
+    fi
+    [[ ! -f $state/failures ]] || read -r failures < "$state/failures"
+    failures=$((failures + 1))
+    echo "$failures" > "$state/failures"
+    (( failures >= 3 )) || return 0
+    [[ ! -f $state/last ]] || read -r last < "$state/last"
+    read -r now _ < /proc/uptime
+    now=${now%%.*}
+    if [[ -f $state/last ]] && (( now - last < 900 )); then return 0; fi
+    echo "$now" > "$state/last"
+    echo 0 > "$state/failures"
+    echo "Ethernet lleva tres comprobaciones sin salida. Reactivando el perfil."
+    nmcli --wait 35 connection up uuid "$profile" ifname "$device"
+}
+
+write_units() {
+    cat > "$1/ethernet-automatico.service" <<UNIT
+[Unit]
+Description=Recuperar Ethernet si pierde la salida a Internet
+After=NetworkManager.service
+[Service]
+Type=oneshot
+ExecStart=$program comprobar
+RuntimeDirectory=ethernet-automatico
+RuntimeDirectoryPreserve=yes
+RuntimeDirectoryMode=0700
+UNIT
+    cat > "$1/ethernet-automatico.timer" <<'UNIT'
+[Unit]
+Description=Comprobar la conexion Ethernet cada minuto
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=ethernet-automatico.service
+[Install]
+WantedBy=timers.target
+UNIT
+}
+
+case "${1:-}" in
+    instalar)
+        [[ $EUID == 0 ]] || { echo "Ejecuta la instalación con sudo."; exit 1; }
+        nmcli connection show uuid "$profile" >/dev/null
+        [[ -d /sys/class/net/$device ]]
+        install -Dm755 "$0" "$program"
+        write_units /etc/systemd/system
+        systemctl daemon-reload
+        systemctl enable --now ethernet-automatico.timer
+        ;;
+    comprobar) monitor ;;
+    probar) check_link && internet_works && echo 'Ethernet tiene salida a Internet.' ;;
+    verificar-unidades) write_units "${2:?Indica un directorio de verificación}" ;;
+    *) echo "Uso: $0 instalar | probar"; exit 2 ;;
+esac

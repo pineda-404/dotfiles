@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Congela la pantalla actual en imv para recortar con slurp sin perder foco ni cerrar menús.
+# Uso: screenshot-freeze [--edit]
+set -euo pipefail
+
+TMP=$(mktemp --suffix=.png)
+CROP=""
+IMV_PID=""
+
+cleanup() {
+    [ -n "$IMV_PID" ] && kill "$IMV_PID" 2>/dev/null || true
+    rm -f "$TMP" "$CROP"
+}
+trap cleanup EXIT
+
+# 1. Capturar antes de abrir cualquier overlay que dispare 'blur'
+grim "$TMP"
+
+# 2. Mostrar captura congelada en pantalla completa
+imv -f -s full "$TMP" &
+IMV_PID=$!
+sleep 0.15
+
+# 3. Recortar sobre la imagen estática y enviar a wl-copy o swappy
+if GEOM=$(slurp 2>/dev/null); then
+    if [ "${1:-}" = "--edit" ]; then
+        CROP=$(mktemp --suffix=.png)
+        grim -g "$GEOM" "$CROP"
+        kill "$IMV_PID" 2>/dev/null || true
+        IMV_PID=""
+        swappy -f "$CROP"
+    else
+        grim -g "$GEOM" - | wl-copy
+    fi
+fi

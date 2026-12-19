@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Lanzador interactivo de PDFs con Rofi y Zathura
+# Muestra solo el nombre de los libros (sin rutas largas)
+# Ubicación: ~/.local/bin/rofi-pdf
+
+DIRECTORIOS=(
+    "$HOME/Documents/librus"
+    "$HOME/TuT/resources-tecnicos"
+    "$HOME/TuT/IA_generated-Cursos"
+    "$HOME/Downloads"
+)
+
+# Filtrar solo directorios que existen
+DIRS_VALIDOS=()
+for d in "${DIRECTORIOS[@]}"; do
+    if [ -d "$d" ]; then
+        DIRS_VALIDOS+=("$d")
+    fi
+done
+
+if [ ${#DIRS_VALIDOS[@]} -eq 0 ]; then
+    notify-send "Rofi PDF" "No se encontraron directorios de libros configurados."
+    exit 1
+fi
+
+# Cargar las rutas completas en un array ordenado
+mapfile -t RUTAS < <(find "${DIRS_VALIDOS[@]}" -type f -iname "*.pdf" 2>/dev/null | sort -V)
+
+if [ ${#RUTAS[@]} -eq 0 ]; then
+    notify-send "Rofi PDF" "No se encontraron archivos PDF."
+    exit 0
+fi
+
+# Generar array únicamente con los nombres de archivo
+NOMBRES=()
+for r in "${RUTAS[@]}"; do
+    NOMBRES+=("$(basename "$r")")
+done
+
+# Mostrar solo los nombres en Rofi y obtener el índice seleccionado (-format i)
+INDEX=$(printf '%s\n' "${NOMBRES[@]}" | rofi -dmenu -i -format i -p "Books" -matching normal)
+
+# Abrir el PDF correspondiente a la selección
+if [ -n "$INDEX" ] && [ "$INDEX" -ge 0 ] 2>/dev/null; then
+    ARCHIVO="${RUTAS[$INDEX]}"
+    if [ -f "$ARCHIVO" ]; then
+        zathura "$ARCHIVO" & disown
+    fi
+fi

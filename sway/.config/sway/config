@@ -11,7 +11,7 @@ set $down j
 set $up k
 set $right l
 set $term ghostty
-set $browser firefox
+set $browser flatpak run app.zen_browser.zen
 set $menu rofi -show drun
 
 ### Fuente
@@ -141,6 +141,16 @@ input type:touchpad {
     bindsym $mod+Shift+8 move container to workspace number 8
     bindsym $mod+Shift+9 move container to workspace number 9
     bindsym $mod+Shift+0 move container to workspace number 10
+
+    # Atajos ergonómicos para workspaces 5-8 (fila F1-F4)
+    bindsym $mod+F1 workspace number 5
+    bindsym $mod+F2 workspace number 6
+    bindsym $mod+F3 workspace number 7
+    bindsym $mod+F4 workspace number 8
+    bindsym $mod+Shift+F1 move container to workspace number 5
+    bindsym $mod+Shift+F2 move container to workspace number 6
+    bindsym $mod+Shift+F3 move container to workspace number 7
+    bindsym $mod+Shift+F4 move container to workspace number 8
     # Note: workspaces can have any name you want, not just numbers.
     # We just use 1-10 as the default.
     
@@ -230,15 +240,18 @@ bindsym $mod+r mode "resize"
 include '$(/usr/libexec/sway/layered-include "/usr/share/sway/config.d/*.conf" "/etc/sway/config.d/*.conf" "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config.d/*.conf")'
 
 
-# ### Capturas de pantalla (Wayland nativo: grim + slurp + swappy)
-# 1. Zona seleccionada directa al portapapeles (rápido sin editor)
-bindsym $mod+s exec grim -g "$(slurp)" - | wl-copy
+# ### Capturas de pantalla (Wayland nativo: grim + imv + slurp + swappy)
+# 1. Congela pantalla -> recorte con slurp -> directo al portapapeles
+bindsym $mod+s exec /home/pineda/.local/bin/screenshot-freeze
 
-# 2. Zona seleccionada + Editor interactivo (anotaciones, flechas, texto)
-bindsym $mod+Shift+s exec grim -g "$(slurp)" - | swappy -f -
+# 2. Congela pantalla -> recorte con slurp -> editor interactivo swappy
+bindsym $mod+Shift+s exec /home/pineda/.local/bin/screenshot-freeze --edit
 
 # 3. Pantalla completa + Editor interactivo (guarda en Pictures)
 bindsym $mod+Control+s exec grim - | swappy -f - -o ~/Pictures/$(date +%Y-%m-%d_%H-%M-%S).png
+
+# 4. Retardo de 3s + pantalla completa al portapapeles (para menús que requieren clic tras el atajo)
+bindsym $mod+Shift+Mod1+s exec sh -c 'sleep 3 && grim - | wl-copy && notify-send "Captura" "Pantalla completa copiada al portapapeles"'
 
 ### Ventanas sin bordes ni título
 for_window [app_id=".*"] border none

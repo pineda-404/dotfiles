@@ -1,0 +1,28 @@
+# Yazi custom keybindings (v26+)
+# Ubicación: ~/.config/yazi/keymap.toml (symlink desde ~/dotfiles/yazi/)
+# Conserva los atajos por defecto: g h (~), g c (~/.config), g d (~/Downloads)
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "u" ]
+run  = "cd ~/TuT/trabajo-trabajo/Cursos_Uni/26-2"
+desc = "Ir al ciclo UNI actual (26-2)"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "w" ]
+run  = "cd ~/TuT/trabajo-trabajo/Trabajo_InfinitIA"
+desc = "Ir a carpeta de trabajo (InfinitIA)"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "b" ]
+run  = "cd ~/TuT/resources-tecnicos"
+desc = "Ir a libros técnicos"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "l" ]
+run  = "cd ~/Documents/librus"
+desc = "Ir a biblioteca de lectura"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "o" ]
+run  = "cd ~/The_Garden"
+desc = "Ir a Obsidian vault (The_Garden)"

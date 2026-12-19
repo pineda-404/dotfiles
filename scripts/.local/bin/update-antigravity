@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Actualiza Antigravity Desktop de forma atómica desde un tarball descargado.
+# Uso: update-antigravity [ruta/al/Antigravity.tar.gz]
+set -euo pipefail
+
+TARBALL="${1:-$HOME/Downloads/Antigravity.tar.gz}"
+INSTALL_DIR="$HOME/.local/share/Antigravity-x64"
+STAGE_DIR="${INSTALL_DIR}.stage"
+BACKUP_DIR="${INSTALL_DIR}.bak"
+BIN_LINK="$HOME/.local/bin/antigravity"
+ICON_OUT="$HOME/.local/share/icons/hicolor/512x512/apps/antigravity.png"
+DESKTOP_FILE="$HOME/.local/share/applications/antigravity.desktop"
+
+if [[ ! -f "$TARBALL" ]]; then
+    echo "Error: no se encontró el tarball en $TARBALL" >&2
+    exit 1
+fi
+
+read_asar_version() {
+    python3 - "$1" <<'PY'
+import json, struct, sys
+try:
+    with open(sys.argv[1], "rb") as f:
+        _, header_size, _, json_size = struct.unpack("<IIII", f.read(16))
+        header = json.loads(f.read(json_size).decode("utf-8"))
+        base = 8 + header_size
+        info = header["files"]["package.json"]
+        f.seek(base + int(info["offset"]))
+        print(json.loads(f.read(info["size"]).decode("utf-8")).get("version", "unknown"))
+except Exception:
+    print("unknown")
+PY
+}
+
+extract_asar_icon() {
+    python3 - "$1" "$2" <<'PY'
+import json, os, struct, sys
+asar_path, out_path = sys.argv[1], sys.argv[2]
+with open(asar_path, "rb") as f:
+    _, header_size, _, json_size = struct.unpack("<IIII", f.read(16))
+    header = json.loads(f.read(json_size).decode("utf-8"))
+    if "icon.png" not in header.get("files", {}):
+        sys.exit(0)
+    base = 8 + header_size
+    info = header["files"]["icon.png"]
+    f.seek(base + int(info["offset"]))
+    data = f.read(info["size"])
+os.makedirs(os.path.dirname(out_path), exist_ok=True)
+with open(out_path, "wb") as out:
+    out.write(data)
+PY
+}
+
+OLD_VER="none"
+if [[ -f "$INSTALL_DIR/resources/app.asar" ]]; then
+    OLD_VER=$(read_asar_version "$INSTALL_DIR/resources/app.asar")
+fi
+
+echo "Extrayendo $TARBALL en staging..."
+rm -rf "$STAGE_DIR"
+mkdir -p "$STAGE_DIR"
+tar -xzf "$TARBALL" -C "$STAGE_DIR" --strip-components=1
+
+# Detectar el binario principal (antigravity-app en 2.42+, antigravity en versiones previas)
+if [[ -x "$STAGE_DIR/antigravity-app" ]]; then
+    MAIN_BIN="antigravity-app"
+elif [[ -x "$STAGE_DIR/antigravity" ]]; then
+    MAIN_BIN="antigravity"
+else
+    echo "Error: no se encontró el ejecutable principal en $STAGE_DIR" >&2
+    rm -rf "$STAGE_DIR"
+    exit 1
+fi
+
+NEW_VER=$(read_asar_version "$STAGE_DIR/resources/app.asar")
+echo "Versión actual: $OLD_VER -> Nueva versión: $NEW_VER (binario: $MAIN_BIN)"
+
+# Extraer ícono válido desde app.asar si está presente
+if [[ -f "$STAGE_DIR/resources/app.asar" ]]; then
+    extract_asar_icon "$STAGE_DIR/resources/app.asar" "$ICON_OUT"
+fi
+
+# Reemplazo atómico: mantiene vivos los inodos de la instancia en ejecución
+if [[ -d "$INSTALL_DIR" ]]; then
+    rm -rf "$BACKUP_DIR"
+    mv "$INSTALL_DIR" "$BACKUP_DIR"
+fi
+mv "$STAGE_DIR" "$INSTALL_DIR"
+
+mkdir -p "$(dirname "$BIN_LINK")" "$(dirname "$DESKTOP_FILE")"
+ln -sfn "$INSTALL_DIR/$MAIN_BIN" "$BIN_LINK"
+
+cat > "$DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Name=Antigravity
+Comment=Antigravity AI Code Editor
+Exec=$BIN_LINK %U
+Icon=antigravity
+Terminal=false
+Type=Application
+Categories=Development;IDE;
+StartupWMClass=Antigravity
+EOF
+chmod 644 "$DESKTOP_FILE"
+
+command -v desktop-file-validate &>/dev/null && desktop-file-validate "$DESKTOP_FILE" || true
+command -v update-desktop-database &>/dev/null && update-desktop-database "$HOME/.local/share/applications" || true
+
+echo "Listo: Antigravity $NEW_VER instalado en $INSTALL_DIR"
+echo "Cierra y vuelve a abrir Antigravity desde Rofi (Super + d)."
+echo "Luego puedes limpiar el respaldo y el instalador con:"
+echo "  rm -rf \"$BACKUP_DIR\" \"$TARBALL\""

@@ -1,0 +1,6 @@
+# Yazi configuration (v26+)
+# Ubicación: ~/.config/yazi/yazi.toml (symlink desde ~/dotfiles/yazi/)
+
+[mgr]
+ratio = [1, 3, 4] # [padre, actual, vista previa] -> preview más amplio para imágenes y PDFs
+sort_dir_first = true
